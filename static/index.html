@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="iris">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daybook — Personal To-Do Space</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.5 16.5l4 4 9-9' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Ambient Gradient Backdrop -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grain-overlay"></div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Frosted Sidebar -->
+    <aside id="sidebar" class="sidebar glass-panel" aria-label="Task navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <button id="workspace-name-btn" class="workspace-name-btn" type="button" title="Click to rename your workspace">
+            <span id="workspace-name">My Daybook</span>
+          </button>
+          <div class="brand-sub">Crafted space</div>
+        </div>
+        <button id="theme-toggle" class="icon-btn glass-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Progress Summary Card -->
+      <section class="progress-card glass-inset" aria-label="Completion progress">
+        <div class="progress-ring-wrap">
+          <svg class="progress-ring" viewBox="0 0 56 56">
+            <circle class="progress-ring-bg" cx="28" cy="28" r="22" />
+            <circle id="progress-ring-fg" class="progress-ring-fg" cx="28" cy="28" r="22" />
+          </svg>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-meta">
+          <div class="progress-title">Daily Momentum</div>
+          <div id="progress-caption" class="progress-caption">0 of 0 completed</div>
+          <div id="overdue-pill" class="overdue-mini hidden">0 overdue</div>
+        </div>
+      </section>
+
+      <!-- Smart Views -->
+      <nav class="nav-section">
+        <div class="nav-label">Focus</div>
+        <button class="nav-item active" data-view="all" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M8 9h8M8 13h6" />
+            </svg>
+          </span>
+          <span class="nav-text">All Tasks</span>
+          <span id="count-all" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="today" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
+          <span class="nav-text">Today</span>
+          <span id="count-today" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="upcoming" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </span>
+          <span class="nav-text">Upcoming</span>
+          <span id="count-upcoming" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="high" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7z" />
+            </svg>
+          </span>
+          <span class="nav-text">High Priority</span>
+          <span id="count-high" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="completed" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </span>
+          <span class="nav-text">Completed</span>
+          <span id="count-completed" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <!-- Categories -->
+      <nav class="nav-section">
+        <div class="nav-label">Lists</div>
+        <div id="category-nav-list" class="category-nav-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="accent-picker" aria-label="Accent color">
+          <span class="accent-label">Tint</span>
+          <div class="accent-swatches">
+            <button type="button" class="swatch active" data-accent-pick="iris" title="Iris Glow" aria-label="Iris tint"></button>
+            <button type="button" class="swatch" data-accent-pick="ocean" title="Ocean Breeze" aria-label="Ocean tint"></button>
+            <button type="button" class="swatch" data-accent-pick="rose" title="Rose Quartz" aria-label="Rose tint"></button>
+            <button type="button" class="swatch" data-accent-pick="emerald" title="Sage Mint" aria-label="Emerald tint"></button>
+            <button type="button" class="swatch" data-accent-pick="amber" title="Warm Sunset" aria-label="Amber tint"></button>
+          </div>
+        </div>
+        <div class="shortcut-hints">
+          <span><kbd>N</kbd> New task</span>
+          <span><kbd>/</kbd> Search</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-panel">
+      <!-- Personal Greeting & View Header -->
+      <header class="hero-header glass-panel">
+        <div class="hero-top">
+          <div class="header-left">
+            <button id="mobile-menu-btn" class="icon-btn glass-btn mobile-only" type="button" aria-label="Open menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div>
+              <div id="live-date-chip" class="date-eyebrow">Today</div>
+              <h1 id="view-title" class="view-title">All Tasks</h1>
+              <p id="view-subtitle" class="view-subtitle"></p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input id="search-input" type="search" placeholder="Search tasks..." autocomplete="off" />
+            </div>
+            <button id="clear-completed-btn" class="btn btn-subtle hidden" type="button">
+              Clear completed
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-chips">
+          <span id="hero-greeting" class="hero-greeting">Good evening</span>
+          <div class="hero-stat-pills">
+            <span id="hero-pill-active" class="hero-stat-pill">0 active</span>
+            <span id="hero-pill-today" class="hero-stat-pill">0 due today</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Quick Add Composer -->
+      <section class="composer-card glass-panel" aria-label="Add new task">
+        <form id="quick-add-form" autocomplete="off">
+          <div class="composer-row">
+            <span class="composer-plus" aria-hidden="true">+</span>
+            <input
+              id="new-task-title"
+              class="composer-input"
+              type="text"
+              maxlength="200"
+              placeholder="Write down what needs doing... (Enter to add)"
+              required
+            />
+            <button id="toggle-details-btn" class="btn btn-subtle" type="button" aria-expanded="false">
+              Details
+            </button>
+            <button class="btn btn-primary" type="submit">Add Task</button>
+          </div>
+
+          <div id="composer-details" class="composer-details hidden">
+            <div class="detail-grid">
+              <label class="field">
+                <span>Priority</span>
+                <select id="new-task-priority">
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Category</span>
+                <input id="new-task-category" type="text" list="category-suggestions" placeholder="Personal" maxlength="40" />
+                <datalist id="category-suggestions">
+                  <option value="Personal"></option>
+                  <option value="Work"></option>
+                  <option value="Study"></option>
+                  <option value="Health"></option>
+                  <option value="Shopping"></option>
+                </datalist>
+              </label>
+
+              <label class="field">
+                <span>Due Date</span>
+                <div class="date-input-group">
+                  <input id="new-task-due" type="date" />
+                  <button type="button" class="chip-btn" data-quick-date="today">Today</button>
+                  <button type="button" class="chip-btn" data-quick-date="tomorrow">Tomorrow</button>
+                </div>
+              </label>
+            </div>
+
+            <label class="field full-width">
+              <span>Notes</span>
+              <textarea id="new-task-notes" rows="2" maxlength="2000" placeholder="Optional context, links, or reminders..."></textarea>
+            </label>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filter & Sort Bar -->
+      <div class="toolbar">
+        <div id="status-pills" class="pill-group glass-inset" role="tablist" aria-label="Filter by completion">
+          <button class="pill active" data-status="all" type="button">All</button>
+          <button class="pill" data-status="active" type="button">Active</button>
+          <button class="pill" data-status="completed" type="button">Done</button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="sort-control">
+            <span>Sort</span>
+            <select id="sort-select" aria-label="Sort tasks">
+              <option value="position">Manual order</option>
+              <option value="due_date">Due date</option>
+              <option value="priority">Priority</option>
+              <option value="newest">Newest first</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <section aria-label="Tasks">
+        <ul id="task-list" class="task-list"></ul>
+
+        <div id="empty-state" class="empty-state glass-panel hidden">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 120 96" fill="none">
+              <rect x="18" y="14" width="84" height="68" rx="18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity="0.4" />
+              <circle cx="42" cy="40" r="9" fill="currentColor" opacity="0.16" />
+              <path d="M38.5 40l2.5 2.5 4.8-4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="58" y="36" width="32" height="8" rx="4" fill="currentColor" opacity="0.22" />
+              <circle cx="42" cy="60" r="9" fill="currentColor" opacity="0.1" />
+              <rect x="58" y="56" width="24" height="8" rx="4" fill="currentColor" opacity="0.14" />
+            </svg>
+          </div>
+          <h2 id="empty-title" class="empty-title">Your space is clear</h2>
+          <p id="empty-desc" class="empty-desc">Add a task above to start shaping your day.</p>
+          <button id="seed-samples-btn" class="btn btn-subtle hidden" type="button">
+            Load sample tasks
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="modal-heading">Edit Task</h2>
+        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-task-form" class="modal-body">
+        <input type="hidden" id="edit-task-id" />
+
+        <label class="field full-width">
+          <span>Title</span>
+          <input id="edit-task-title" type="text" maxlength="200" required />
+        </label>
+
+        <div class="detail-grid">
+          <label class="field">
+            <span>Priority</span>
+            <select id="edit-task-priority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Category</span>
+            <input id="edit-task-category" type="text" list="category-suggestions" maxlength="40" />
+          </label>
+
+          <label class="field">
+            <span>Due Date</span>
+            <div class="date-input-group">
+              <input id="edit-task-due" type="date" />
+              <button type="button" id="clear-edit-due-btn" class="chip-btn">Clear</button>
+            </div>
+          </label>
+        </div>
+
+        <label class="field full-width">
+          <span>Notes</span>
+          <textarea id="edit-task-notes" rows="3" maxlength="2000" placeholder="Add helpful notes..."></textarea>
+        </label>
+
+        <div class="subtasks-section">
+          <div class="subtasks-header">
+            <span>Subtasks</span>
+          </div>
+          <ul id="modal-subtask-list" class="modal-subtask-list"></ul>
+          <div class="subtask-add-row">
+            <input id="new-subtask-input" type="text" maxlength="200" placeholder="Add a subtask..." />
+            <button id="add-subtask-btn" class="btn btn-subtle" type="button">Add</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="modal-delete-btn" class="btn btn-danger-ghost" type="button">Delete task</button>
+          <div class="modal-footer-right">
+            <button id="cancel-modal-btn" class="btn btn-ghost" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
